@@ -74,6 +74,8 @@
   .primary{background:var(--ink);color:#fff;}
   .primary:hover{background:#1c3244;}
   .ghost{background:#eef2f6;color:var(--ink);}
+  .wa{background:#25d366;color:#fff;}
+  .wa:hover{background:#1fb959;}
   @media print{
     body{background:#fff;padding:0;}
     .actions,.add,.del{display:none;}
@@ -131,6 +133,7 @@
     <div class="actions">
       <button class="btn primary" id="print" type="button">طباعة / حفظ PDF</button>
       <button class="btn ghost" id="reset" type="button">ابدأ من جديد</button>
+      <button class="btn wa" id="wa" type="button">أرسل في واتساب</button>
     </div>
   </div>
 
@@ -191,6 +194,31 @@
   document.getElementById('add').addEventListener('click', function(){ addRow(); });
 
   document.getElementById('print').addEventListener('click', function(){ window.print(); });
+
+  document.getElementById('wa').addEventListener('click', function(){
+    var client = document.getElementById('client').value.trim();
+    var ref = document.getElementById('ref').value.trim();
+    var lines = [];
+    lines.push('عرض سعر');
+    if (client) lines.push('العميل: ' + client);
+    if (ref) lines.push('رقم العرض: ' + ref);
+    lines.push('');
+    var rows = body.querySelectorAll('tr');
+    for (var i = 0; i < rows.length; i++){
+      var d = rows[i].querySelector('.desc').value.trim();
+      var q = parseFloat(rows[i].querySelector('.qty').value) || 0;
+      var p = parseFloat(rows[i].querySelector('.price').value) || 0;
+      if (!d && !q && !p) continue;
+      lines.push((i + 1) + '. ' + (d || 'بند') + ' - الكمية ' + q + ' × ' + fmt(p) + ' = ' + fmt(q * p));
+    }
+    lines.push('');
+    lines.push('المجموع قبل الضريبة: ' + subtotalEl.textContent);
+    var rate = parseFloat(taxEl.value) || 0;
+    if (rate) lines.push('الضريبة ' + rate + '%: ' + taxValEl.textContent);
+    lines.push('الإجمالي: ' + totalEl.textContent);
+    var url = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+    window.open(url, '_blank');
+  });
 
   document.getElementById('reset').addEventListener('click', function(){
     body.innerHTML = '';
